@@ -1239,6 +1239,17 @@ float LR2021::getSNR() {
   return(snr);  
 }
 
+float LR2021::getFrequencyError() {
+  int32_t freqOffset = 0;
+  uint8_t modem = RADIOLIB_LR2021_PACKET_TYPE_NONE;
+  int16_t state = this->getPacketType(&modem);
+  if(state != RADIOLIB_ERR_NONE) { return(0); }
+  if(modem != RADIOLIB_LR2021_PACKET_TYPE_LORA) { return(0); }
+  state = this->getLoRaPacketStatus(NULL, NULL, NULL, NULL, NULL, NULL, NULL, &freqOffset);
+  if(state != RADIOLIB_ERR_NONE) { return(0); }
+  return((float)freqOffset);
+}
+
 uint8_t LR2021::randomByte() {
   uint32_t num = 0;
   (void)getRandomNumber(&num);

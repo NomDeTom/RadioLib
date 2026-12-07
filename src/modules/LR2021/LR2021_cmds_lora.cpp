@@ -79,8 +79,8 @@ int16_t LR2021::getLoRaRxStats(uint16_t* pktRxTotal, uint16_t* pktCrcError, uint
   return(state);
 }
 
-int16_t LR2021::getLoRaPacketStatus(uint8_t* cr, bool* crc, uint8_t* packetLen, float* snrPacket, float* rssiPacket, float* rssiSignalPacket, uint8_t* detector) {
-  uint8_t buff[6] = { 0 };
+int16_t LR2021::getLoRaPacketStatus(uint8_t* cr, bool* crc, uint8_t* packetLen, float* snrPacket, float* rssiPacket, float* rssiSignalPacket, uint8_t* detector, int32_t* freqOffset) {
+  uint8_t buff[9] = { 0 };
   int16_t state = this->SPIcommand(RADIOLIB_LR2021_CMD_GET_LORA_PACKET_STATUS, false, buff, sizeof(buff));
   uint16_t raw;
   if(crc) { *crc = (buff[0] & 0x10) >> 4; }
@@ -103,6 +103,10 @@ int16_t LR2021::getLoRaPacketStatus(uint8_t* cr, bool* crc, uint8_t* packetLen, 
     else if(det == 0x02) { *detector = 1; }
     else if(det == 0x04) { *detector = 2; }
     else if(det == 0x08) { *detector = 3; }
+  }
+  if(freqOffset) {
+    uint32_t rawOffset = ((uint32_t)buff[6] << 16) | ((uint32_t)buff[7] << 8) | (uint32_t)buff[8];
+    *freqOffset = (int32_t)((rawOffset ^ 0x800000UL) - 0x800000UL);
   }
   return(state);
 }

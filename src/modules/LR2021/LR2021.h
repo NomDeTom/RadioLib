@@ -769,6 +769,12 @@ class LR2021: public LRxxxx {
     float getSNR() override;
 
     /*!
+      \brief Gets frequency error of the last received packet in Hz.
+      \returns Frequency error of the last received packet in Hz.
+    */
+    float getFrequencyError();
+
+    /*!
       \brief Get one truly random byte from RSSI noise.
       \returns TRNG byte.
     */
@@ -840,9 +846,10 @@ class LR2021: public LRxxxx {
       \param rssiPacket RSSI of the last received packet in dBm
       \param rssiSignalPacket Estimation of the RSSI of LoRa signal after despreading in dBm
       \param detector Index of the detector that received the packet: 0 = main, 1 = side 1, 2 = side 2, 3 = side 3
+      \param freqOffset Frequency error of the last received packet in Hz, signed 24-bit
       \returns \ref status_codes
     */
-    int16_t getLoRaPacketStatus(uint8_t* cr, bool* crc, uint8_t* packetLen = NULL, float* snrPacket = NULL, float* rssiPacket = NULL, float* rssiSignalPacket = NULL, uint8_t* detector = NULL);
+    int16_t getLoRaPacketStatus(uint8_t* cr, bool* crc, uint8_t* packetLen = NULL, float* snrPacket = NULL, float* rssiPacket = NULL, float* rssiSignalPacket = NULL, uint8_t* detector = NULL, int32_t* freqOffset = NULL);
 
     /*!
       \brief Get LoRa header information from last received packet. Implementation based on getLoRaPacketStatus.
