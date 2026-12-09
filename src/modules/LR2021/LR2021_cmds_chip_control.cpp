@@ -175,6 +175,13 @@ int16_t LR2021::getTemp(uint8_t source, uint8_t resolution, float* temp) {
     uint16_t raw = ((uint16_t)(rplBuff[0]) << 8) | (uint16_t)rplBuff[1];
     *temp = (25.0f + (0.7295f * (1000.0f / 1.7f))) - raw * ((1.35f / 8192.0f) * (1000.0f / 1.7f));
   }
+  RADIOLIB_ASSERT(state);
+
+  // a Vbe or XOSC read leaves an internal state set and corrupts the next read; clear it as the Semtech driver does
+  // see lr20xx_workaround_clear_post_temperature_read in the Semtech LR20xx driver
+  if(((source & 0x30) == RADIOLIB_LR2021_TEMP_SOURCE_VBE) || ((source & 0x30) == RADIOLIB_LR2021_TEMP_SOURCE_XOSC)) {
+    state = this->writeRegMemMask32(RADIOLIB_LR2021_REG_POST_TEMP_READ, 0x03UL << 8, 0);
+  }
   return(state);
 }
 

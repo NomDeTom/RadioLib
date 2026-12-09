@@ -28,6 +28,7 @@
 #define RADIOLIB_LR2021_REG_OCP_CONTROL_UNLOCK                  (0xF40338)
 #define RADIOLIB_LR2021_REG_OCP_THRESHOLDS                      (0xF40300)
 #define RADIOLIB_LR2021_REG_DCDC_RX_PATH                        (0xF40430)
+#define RADIOLIB_LR2021_REG_POST_TEMP_READ                      (0xF40500)
 
 // RAM addresses and magic values
 #define RADIOLIB_LR2021_PRAM_BASE                               (0x801000)
