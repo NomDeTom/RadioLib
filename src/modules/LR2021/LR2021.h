@@ -980,6 +980,22 @@ class LR2021: public LRxxxx {
     */
     int16_t checkPatchLoaded(void);
 
+#if defined(RADIOLIB_LR2021_PRAM_0316)
+    /*!
+      \brief Load the built-in PRAM image 0x0316 and verify its version.
+      Compiled only when RADIOLIB_LR2021_PRAM_0316 is defined; the begin methods load it automatically.
+      \returns \ref status_codes
+    */
+    int16_t loadPram();
+#endif
+
+    /*!
+      \brief Get the version of the loaded PRAM image.
+      \param version Pointer to a variable where the PRAM version will be saved.
+      \returns \ref status_codes
+    */
+    int16_t getPramVersion(uint16_t* version);
+
 #if !RADIOLIB_GODMODE && !RADIOLIB_LOW_LEVEL
   protected:
 #endif
@@ -1017,7 +1033,7 @@ class LR2021: public LRxxxx {
 
     // chip control commands
     int16_t writeRadioTxFifo(const uint8_t* data, size_t len);
-    int16_t writeRegMem32(uint32_t addr, const uint32_t* data, size_t len);
+    int16_t writeRegMem32(uint32_t addr, const uint32_t* data, size_t len, bool nonvolatile = false);
     int16_t writeRegMemMask32(uint32_t addr, uint32_t mask, uint32_t data);
     int16_t readRegMem32(uint32_t addr, uint32_t* data, size_t len);
     int16_t setFs(void);
@@ -1052,7 +1068,6 @@ class LR2021: public LRxxxx {
     int16_t configClkOutputs(uint8_t scaling);
     int16_t setTcxoMode(uint8_t tune, uint32_t startTime);
     int16_t setXoscCpTrim(uint8_t xta, uint8_t xtb, uint8_t startTime);
-    int16_t getPramVersion(uint16_t* version);
 
     // undocumented system commands (credit to https://github.com/beala/lr2021-re)
     int16_t writeAux(uint32_t aux, uint32_t value);

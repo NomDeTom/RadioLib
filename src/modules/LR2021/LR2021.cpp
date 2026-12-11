@@ -706,6 +706,14 @@ int16_t LR2021::modSetup(uint32_t freq, uint8_t modem) {
     RADIOLIB_ASSERT(state);
   }
 
+#if defined(RADIOLIB_LR2021_PRAM_0316)
+  // load the patch RAM before calibration, it is only available for the LR2021
+  if(this->chipType == RADIOLIB_LR2021_DEVICE_LR2021) {
+    state = loadPram();
+    RADIOLIB_ASSERT(state);
+  }
+#endif
+
   // configure settings not accessible by API
   state = config(modem);
   RADIOLIB_ASSERT(state);

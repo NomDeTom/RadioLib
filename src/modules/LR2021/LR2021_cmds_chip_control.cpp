@@ -2,6 +2,7 @@
 
 #include "../LR11x0/LR_common.h"
 #include "LR2021_registers.h"
+#include "LR2021_pram.h"
 
 #include <string.h>
 #include <math.h>
@@ -20,12 +21,12 @@ int16_t LR2021::writeRadioTxFifo(const uint8_t* data, size_t len) {
   return(this->SPIcommand(RADIOLIB_LR2021_CMD_WRITE_TX_FIFO, true, const_cast<uint8_t*>(data), len, NULL, 0));
 }
 
-int16_t LR2021::writeRegMem32(uint32_t addr, const uint32_t* data, size_t len) {
+int16_t LR2021::writeRegMem32(uint32_t addr, const uint32_t* data, size_t len, bool nonvolatile) {
   // check maximum size
   if(len > (RADIOLIB_LRXXXX_SPI_MAX_READ_WRITE_LEN/sizeof(uint32_t))) {
     return(RADIOLIB_ERR_SPI_CMD_INVALID);
   }
-  return(this->writeCommon(RADIOLIB_LR2021_CMD_WRITE_REG_MEM_32, addr, data, len, false));
+  return(this->writeCommon(RADIOLIB_LR2021_CMD_WRITE_REG_MEM_32, addr, data, len, nonvolatile));
 }
 
 int16_t LR2021::writeRegMemMask32(uint32_t addr, uint32_t mask, uint32_t data) {
@@ -484,16 +485,11 @@ int16_t LR2021::uploadPatch(const uint32_t* patch, size_t len, bool nonvolatile)
   int16_t state = standby(RADIOLIB_LR2021_STANDBY_RC);
   RADIOLIB_ASSERT(state);
 
-  // upload the patch
-  uint32_t bin;
-  for(uint32_t i = 0; i < len; i++) {
-    if(nonvolatile) {
-      uint32_t* ptr = const_cast<uint32_t*>(patch) + i;
-      bin = RADIOLIB_NONVOLATILE_READ_DWORD(ptr);
-    } else {
-      bin = patch[i];
-    }
-    state = this->writeRegMem32(RADIOLIB_LR2021_PRAM_BASE + i*sizeof(uint32_t), &bin, 1);
+  // upload the patch in the largest blocks the write command accepts
+  const size_t blockSize = RADIOLIB_LRXXXX_SPI_MAX_READ_WRITE_LEN/sizeof(uint32_t);
+  for(size_t i = 0; i < len; i += blockSize) {
+    size_t blockLen = ((len - i) > blockSize) ? blockSize : (len - i);
+    state = this->writeRegMem32(RADIOLIB_LR2021_PRAM_BASE + i*sizeof(uint32_t), &patch[i], blockLen, nonvolatile);
     RADIOLIB_ASSERT(state);
   }
 
@@ -510,6 +506,30 @@ int16_t LR2021::uploadPatch(const uint32_t* patch, size_t len, bool nonvolatile)
 
   return(state);
 }
+
+#if defined(RADIOLIB_LR2021_PRAM_0316)
+int16_t LR2021::loadPram() {
+  // the image is only valid for the LR2021
+  if(this->chipType != RADIOLIB_LR2021_DEVICE_LR2021) {
+    return(RADIOLIB_ERR_UNSUPPORTED_FIRMWARE);
+  }
+
+  // upload and activate the image
+  int16_t state = this->uploadPatch(lr2021_pram_image, RADIOLIB_LR2021_PRAM_IMAGE_SIZE, true);
+  RADIOLIB_ASSERT(state);
+
+  // check the version reported by the chip matches the image
+  uint16_t version = 0;
+  state = this->getPramVersion(&version);
+  RADIOLIB_ASSERT(state);
+  if(version != RADIOLIB_LR2021_PRAM_VERSION) {
+    RADIOLIB_DEBUG_BASIC_PRINTLN("PRAM version mismatch: expected 0x%04X, got 0x%04X", (unsigned int)RADIOLIB_LR2021_PRAM_VERSION, (unsigned int)version);
+    return(RADIOLIB_ERR_UNSUPPORTED_FIRMWARE);
+  }
+
+  return(RADIOLIB_ERR_NONE);
+}
+#endif
 
 // undocumented commands below, credit to https://github.com/beala/lr2021-re
 

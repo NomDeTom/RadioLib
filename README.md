@@ -22,6 +22,7 @@ RadioLib was originally created as a driver for [__RadioShield__](https://github
 
 ### Build-time options:
 * `RADIOLIB_LR2021_NO_DCDC_WORKAROUND` - compile out RadioLib's host-side LR2021 DC-DC workaround. Intended for builds that load Semtech's PRAM (whose own code configures DC-DC) or run the LDO regulator; saves flash.
+* `RADIOLIB_LR2021_PRAM_0316` - compile in Semtech's LR2021 PRAM image 0x0316 and load it from the begin methods; adds about 2.25 KB of flash.
 
 ### Supported modules:
 * __CC1101__ FSK radio module
