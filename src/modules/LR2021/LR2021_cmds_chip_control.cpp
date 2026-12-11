@@ -359,6 +359,7 @@ int16_t LR2021::setRegulatorDCDC() {
   return(this->setRegMode(RADIOLIB_LR2021_REG_MODE_SIMO_NORMAL));
 }
 
+#if !defined(RADIOLIB_LR2021_NO_DCDC_WORKAROUND)
 // workaround: port of semtech's code altered to use local freq/highFreq - magic numbers are theirs
 // https://github.com/Lora-net/usp/blob/351b20153506/smtc_rac_lib/radio_drivers/lr20xx_driver/src/lr20xx_workarounds.c
 int16_t LR2021::setDCDCworkaround() {
@@ -409,6 +410,7 @@ int16_t LR2021::resetDCDCworkaround() {
   }
   return(state);
 }
+#endif
 
 int16_t LR2021::setFifoSize(bool rx, size_t size) {
   // set the base

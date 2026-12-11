@@ -1172,9 +1172,11 @@ class LR2021: public LRxxxx {
     // applies RF switch configuration which was previously set via Module::setRfSwitchTable
     int16_t applyRfSwitchTable(void);
 
+#if !defined(RADIOLIB_LR2021_NO_DCDC_WORKAROUND)
     // port of semtech's workaround
     int16_t setDCDCworkaround();
     int16_t resetDCDCworkaround();
+#endif
 };
 #endif
 

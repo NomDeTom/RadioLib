@@ -6,8 +6,10 @@
 #if !RADIOLIB_EXCLUDE_LR2021
 
 // LR2021 SPI registers
+#if !defined(RADIOLIB_LR2021_NO_DCDC_WORKAROUND)
 #define RADIOLIB_LR2021_REG_DCDC_FREQ_LF                        (0x80004C)
 #define RADIOLIB_LR2021_REG_DCDC_SWITCHER                       (0xF20024)
+#endif
 #define RADIOLIB_LR2021_REG_XTAL_WAIT_TIME                      (0x800020)  // XTAL startup wait time in us, bits 23:16 (Semtech sets it during TCXO/XOSC config)
 #define RADIOLIB_LR2021_REG_RX_FIFO_BASE                        (0xF30028)
 #define RADIOLIB_LR2021_REG_TX_FIFO_BASE                        (0xF3002C)
@@ -31,7 +33,9 @@
 #define RADIOLIB_LR2021_REG_FLRC_DISABLE_IF_CORRELATORS         (0xF30D18)  // write 0 to disable IF correlators for double-rate FLRC (Semtech)
 #define RADIOLIB_LR2021_REG_OOK_DETECTION_THRESHOLD             (0xF30E14)
 #define RADIOLIB_LR2021_REG_RTTOF_RF_FREQ                       (0xF40144)
+#if !defined(RADIOLIB_LR2021_NO_DCDC_WORKAROUND)
 #define RADIOLIB_LR2021_REG_DCDC_ADC_CTRL                       (0xF40200)
+#endif
 #define RADIOLIB_LR2021_REG_OCP_CONTROL_UNLOCK                  (0xF40338)
 #define RADIOLIB_LR2021_REG_OCP_THRESHOLDS                      (0xF40300)
 #define RADIOLIB_LR2021_REG_DCDC_RX_PATH                        (0xF40430)
